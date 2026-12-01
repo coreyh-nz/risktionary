@@ -94,10 +94,9 @@ export const WordCard = ({ word }: WordCardProps) => {
             <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Description
             </p>
-            <div
-              className="line-clamp-2 text-sm text-muted-foreground"
-              dangerouslySetInnerHTML={{ __html: word.description }}
-            />
+            <div className="line-clamp-2 text-sm text-muted-foreground">
+                {word.description}
+            </div>
           </div>
         )}
       </CardContent>
