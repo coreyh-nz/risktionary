@@ -243,12 +243,21 @@ features/<name>/
 
 All optional. Defaults make local development work without setup.
 
-| Variable            | Description                                    | Default                |
-| ------------------- | ---------------------------------------------- | ---------------------- |
-| NEXT_PUBLIC_API_URL | Base URL for the backend API                   | http://localhost:8080  |
-| NEXT_PUBLIC_WS_URL  | WebSocket endpoint for real-time communication | ws://localhost:8080/ws |
+| Variable              | Description                                              | Default                |
+| --------------------- | -------------------------------------------------------- | ---------------------- |
+| API_URL               | Base URL for the backend API                             | http://localhost:8080  |
+| WS_URL                | WebSocket endpoint for real-time communication           | ws://localhost:8080/ws |
+| SURVEY_URL            | Survey link shown to players                             | (empty)                |
+| SURVEY_REDIRECT_URL   | Where `/survey` redirects to (server-only)               | (empty)                |
 
-These are prefixed with `NEXT_PUBLIC_`, so they are exposed to the browser and baked in at build time.
+They are read when the server starts, not at build time, so one image works anywhere. Set them on the container:
+
+```bash
+docker run -e API_URL=https://api.example.com -e WS_URL=wss://api.example.com/ws -p 3000:3000 ghcr.io/coreyh-nz/risktionary-frontend
+```
+
+or with an `environment:` block on the `frontend` service in Compose. `API_URL`, `WS_URL` and `SURVEY_URL` are passed to
+the browser (see `src/lib/config.ts`), so don't put secrets in them.
 
 ---
 
@@ -262,9 +271,8 @@ A single GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push
 Pushing a semver tag (e.g. `v1.2.3`) validates the tag and publishes both images to GHCR as
 `risktionary-backend` and `risktionary-frontend`, tagged with the version and `latest`.
 
-The frontend build reads `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_WS_URL` from repository variables
-(Settings > Secrets and variables > Actions > Variables). Because Next.js bakes them in at build time, the published
-frontend image only works for the URLs it was built with. Change the variables, then publish a new tag to update them.
+The published frontend image isn't tied to any URLs. Set `API_URL` and `WS_URL` on the
+container at runtime (see Environment variables above).
 Dependabot (`.github/dependabot.yml`) checks both projects, their Dockerfiles and the workflows weekly.
 
 ---
@@ -281,11 +289,17 @@ starts the new ones.
 2. Create `/opt/risktionary/backend.env` with the [backend environment variables](#backend), including
    `SPRING_PROFILES_ACTIVE=postgres` and the database settings. The database is not part of the compose file, so it
    must already exist.
-3. If the GHCR packages are private, log in once with a GitHub token that has `read:packages`:
+3. Create `/opt/risktionary/frontend.env` with the [frontend environment variables](#frontend). `API_URL` and
+   `WS_URL` must be the public URLs of the backend, because players' browsers use them too:
+   ```
+   API_URL=https://api.example.com
+   WS_URL=wss://api.example.com/ws
+   ```
+4. If the GHCR packages are private, log in once with a GitHub token that has `read:packages`:
    ```bash
    echo <token> | docker login ghcr.io -u <github-username> --password-stdin
    ```
-4. Run the installer:
+5. Run the installer:
    ```bash
    curl -fsSL https://raw.githubusercontent.com/coreyh-nz/risktionary/main/deploy/install.sh | sudo bash
    ```
@@ -294,7 +308,10 @@ starts the new ones.
 
 1. Push a new semver tag (e.g. `git tag v1.2.4 && git push origin v1.2.4`) and wait for the CI run to publish the
    images.
-2. Re-run the installer on the server (step 4 above).
+2. Re-run the installer on the server (step 5 above).
+
+To change a setting in `backend.env` or `frontend.env` without a new release, edit the file and run
+`docker compose up -d` in `/opt/risktionary`.
 
 To deploy a specific version rather than `latest`, set `IMAGE_TAG` (no leading `v`):
 

@@ -4,8 +4,8 @@ import {
   useGameReset,
   useGameSession,
 } from "@/features/game/stores/game-store-selectors"
-import { config } from "@/lib/config"
 import { ROUTES } from "@/lib/routes"
+import { useConfig } from "@/providers/config-provider"
 import { useWebSocket, WebSocketError } from "@/providers/web-socket-provider"
 import { useRouter } from "next/navigation"
 import { useEffect } from "react"
@@ -24,6 +24,7 @@ const getErrorMessage = (error: WebSocketError) =>
   ERROR_MESSAGES[error.code] ?? error.message
 
 export const useGameConnection = () => {
+  const { wsUrl } = useConfig()
   const session = useGameSession()
   const hydrated = useGameHydrated()
   const reset = useGameReset()
@@ -35,14 +36,14 @@ export const useGameConnection = () => {
     if (session) {
       const url =
         session.role === "player"
-          ? `${config.wsUrl}?ticket=${session.ticket}`
-          : `${config.wsUrl}?gameId=${session.gameId}`
+          ? `${wsUrl}?ticket=${session.ticket}`
+          : `${wsUrl}?gameId=${session.gameId}`
       connect(url, (client) => setupSubscriptions(client, session.gameId))
     }
     return () => {
       disconnect()
     }
-  }, [session, connect, disconnect])
+  }, [session, wsUrl, connect, disconnect])
 
   // e.g. opening /game/play directly, or after the session was cleared
   useEffect(() => {

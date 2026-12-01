@@ -5,7 +5,7 @@ import { API_ROUTES } from "@/lib/api/api-routes"
 import { buttonVariants } from "@/components/ui/button"
 import { GoogleIcon } from "@/features/auth/components/icons/google-icon"
 import { MicrosoftIcon } from "@/features/auth/components/icons/microsoft-icon"
-import { config } from "@/lib/config"
+import { useConfig } from "@/providers/config-provider"
 import { useEffect, useState } from "react"
 import { OAuthButton } from "@/features/auth/components/oauth-button"
 import Link from "next/link"
@@ -13,6 +13,7 @@ import { ROUTES } from "@/lib/routes"
 
 export const AuthSection = () => {
   const { user } = useAuth()
+  const { apiUrl } = useConfig()
   const [redirectUrl, setRedirectUrl] = useState<string | null>(null)
 
   useEffect(() => {
@@ -25,7 +26,7 @@ export const AuthSection = () => {
   }, [])
 
   const getOAuthHref = (route: string) => {
-    const base = `${config.apiUrl}${route}`
+    const base = `${apiUrl}${route}`
     return redirectUrl
       ? `${base}?redirectUrl=${encodeURIComponent(redirectUrl)}`
       : base

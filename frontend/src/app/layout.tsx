@@ -7,7 +7,9 @@ import "./globals.css"
 
 import { ServiceUnavailablePage } from "@/components/error/service-unavailable-page"
 import { Navbar } from "@/components/layout/navbar"
+import { publicConfig } from "@/lib/config"
 import { AuthProvider } from "@/providers/auth-provider"
+import { ConfigProvider } from "@/providers/config-provider"
 
 import { getCurrentUser } from "@/features/auth/api/auth.api"
 import { User } from "@/features/auth/types/user"
@@ -73,7 +75,9 @@ const RootLayout = ({ children }: PropsWithChildren) => {
           />
 
           <div className="relative z-10 h-svh flex flex-col">
-            <AppShell>{children}</AppShell>
+            <ConfigProvider config={publicConfig}>
+              <AppShell>{children}</AppShell>
+            </ConfigProvider>
           </div>
         </div>
 

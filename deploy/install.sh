@@ -36,6 +36,16 @@ MSG
   exit 1
 fi
 
+if [[ ! -f frontend.env ]]; then
+  cat >&2 <<MSG
+Missing ${INSTALL_DIR}/frontend.env
+
+Create it with the frontend environment variables - see the
+Frontend section of the README - then run this script again.
+MSG
+  exit 1
+fi
+
 echo "Pulling images (tag: ${IMAGE_TAG})..."
 if ! docker compose pull; then
   echo "Pull failed" >&2

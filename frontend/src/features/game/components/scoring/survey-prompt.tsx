@@ -1,12 +1,13 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { useGameIsHost } from "@/features/game/stores/game-store-selectors"
-import { config } from "@/lib/config"
+import { useConfig } from "@/providers/config-provider"
 import { ClipboardList } from "lucide-react"
 import Link from "next/link"
 
 export const SurveyPrompt = () => {
   const isHost = useGameIsHost()
+  const { surveyUrl } = useConfig()
 
   return (
     <Card>
@@ -28,7 +29,7 @@ export const SurveyPrompt = () => {
             href="/survey"
             className="mt-1 text-sm font-medium text-primary underline underline-offset-4 hover:text-primary/80"
           >
-            {config.surveyUrl}
+            {surveyUrl}
           </Link>
         ) : (
           <Button render={<Link href="/survey" />} className="mt-1">

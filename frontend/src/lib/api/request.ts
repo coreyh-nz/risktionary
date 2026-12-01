@@ -1,5 +1,4 @@
 import { ApiError, ErrorCode } from "@/lib/api/errors"
-import { config } from "@/lib/config"
 import { logger } from "@/lib/logger"
 
 export interface ApiRequestOptions<TBody> extends Omit<RequestInit, "body"> {
@@ -10,12 +9,14 @@ export type ApiResponse<T> =
   | { ok: true; data: T }
   | { ok: false; error: ApiError }
 
+// baseUrl: `config.apiUrl` on the server, `useConfig().apiUrl` in the browser
 export async function apiRequest<TResult, TBody = unknown>(
+  baseUrl: string,
   url: string,
   options?: ApiRequestOptions<TBody>
 ): Promise<ApiResponse<TResult>> {
   const { body, ...rest } = options ?? {}
-  const fullUrl = `${config.apiUrl}${url}`
+  const fullUrl = `${baseUrl}${url}`
   const method = rest.method ?? "GET"
 
   try {

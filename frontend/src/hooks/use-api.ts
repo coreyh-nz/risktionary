@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { ApiError } from "@/lib/api/errors"
 import { apiRequest, ApiResponse } from "@/lib/api/request"
+import { useConfig } from "@/providers/config-provider"
 
 interface UseApiOptions<TBody> extends Omit<RequestInit, "body"> {
   body?: TBody
@@ -17,6 +18,7 @@ export const useApi = <TResult, TBody = unknown>(
   url: string,
   defaultOptions?: UseApiOptions<TBody>
 ): UseApiReturn<TResult, TBody> => {
+  const { apiUrl } = useConfig()
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<ApiError | null>(null)
   const optionsRef = useRef(defaultOptions)
@@ -31,7 +33,7 @@ export const useApi = <TResult, TBody = unknown>(
       setError(null)
 
       const merged = { ...optionsRef.current, ...callOptions }
-      const res = await apiRequest<TResult, TBody>(url, merged)
+      const res = await apiRequest<TResult, TBody>(apiUrl, url, merged)
 
       setIsLoading(false)
 
@@ -41,7 +43,7 @@ export const useApi = <TResult, TBody = unknown>(
 
       return res
     },
-    [url]
+    [apiUrl, url]
   )
 
   return {

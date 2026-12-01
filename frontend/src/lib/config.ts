@@ -1,8 +1,21 @@
-export const config = {
-  isDev: process.env.NODE_ENV !== "production",
-  apiUrl: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080",
-  wsUrl: process.env.NEXT_PUBLIC_WS_URL ?? "ws://localhost:8080/ws",
-  // shown to players as the link to visit; the actual redirect destination
-  // is server-only (see SURVEY_REDIRECT_URL in src/app/survey/page.tsx)
-  surveyUrl: process.env.NEXT_PUBLIC_SURVEY_URL ?? "",
-} as const
+// server-side only which is read once when the next.js server starts.
+// client code gets the public subset through ConfigProvider / useConfig
+// (src/providers/config-provider.tsx).
+export interface PublicConfig {
+  apiUrl: string
+  wsUrl: string
+  surveyUrl: string
+}
+
+export const config: PublicConfig = {
+  apiUrl: process.env.API_URL ?? "http://localhost:8080",
+  wsUrl: process.env.WS_URL ?? "ws://localhost:8080/ws",
+  surveyUrl: process.env.SURVEY_URL ?? "",
+}
+
+// what gets sent to the client
+export const publicConfig: PublicConfig = {
+  apiUrl: config.apiUrl,
+  wsUrl: config.wsUrl,
+  surveyUrl: config.surveyUrl,
+}

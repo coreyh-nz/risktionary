@@ -1,9 +1,10 @@
 import pino from "pino"
-import { config } from "@/lib/config"
+
+const isDev = process.env.NODE_ENV !== "production"
 
 export const logger = pino({
-  level: config.isDev ? "debug" : "info",
-  transport: config.isDev
+  level: isDev ? "debug" : "info",
+  transport: isDev
     ? {
       target: "pino-pretty",
       options: {
