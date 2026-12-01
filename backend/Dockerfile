@@ -1,13 +1,14 @@
 # Stage 1: Build
-FROM gradle:9-jdk25-alpine AS builder
+FROM eclipse-temurin:25-jdk-alpine AS builder
 
 WORKDIR /app
 
-COPY build.gradle.kts settings.gradle.kts ./
+COPY gradlew settings.gradle.kts build.gradle.kts ./
 COPY gradle ./gradle
-COPY src ./src
+RUN chmod +x gradlew && ./gradlew dependencies --no-daemon > /dev/null
 
-RUN gradle bootJar --no-daemon
+COPY src ./src
+RUN ./gradlew bootJar --no-daemon
 
 # Stage 2: Run
 FROM eclipse-temurin:25-jre

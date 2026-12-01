@@ -1,0 +1,33 @@
+# Build output
+build/
+.gradle/
+.kotlin/
+out/
+bin/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Git
+.git/
+.gitignore
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose*.yml
+compose*.yml
+
+# Env / secrets
+.env
+.env.*
+*.local
+
+# OS / misc
+.DS_Store
+Thumbs.db
+*.log
+README.md
